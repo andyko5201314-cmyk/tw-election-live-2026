@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>2026 九合一開票直播牆</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 選舉之夜的電視台副控室，冷靜、資訊密集
+   IDEA: 一整面監看牆，每格螢幕下貼著台名標籤
+   PICTURE: 直播格本身就是主角
+   COLOUR/TYPE: 深炭底、白字、選舉紅作為「LIVE」強調；Noto Sans TC
+   LAYOUT: 頂部窄條控制列，下方滿版網格 */
+:root{--bg:#0e1013;--panel:#171a1f;--line:#2a2f37;--ink:#f2f3f5;--mute:#9aa1ab;--red:#e5383b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Noto Sans TC",system-ui,sans-serif}
+header{position:sticky;top:0;z-index:5;background:rgba(14,16,19,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:12px max(2vw,12px)}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px}
+h1{margin:0;font-size:clamp(20px,2.4vw,28px);font-weight:900;letter-spacing:.02em}
+.live{display:inline-flex;align-items:center;gap:6px;background:var(--red);color:#fff;font-weight:700;font-size:13px;padding:2px 9px;border-radius:4px}
+.live::before{content:"";width:8px;height:8px;border-radius:50%;background:#fff;animation:blink 1.2s infinite}
+@keyframes blink{50%{opacity:.25}}
+@media(prefers-reduced-motion:reduce){.live::before{animation:none}}
+#clock{font-variant-numeric:tabular-nums;color:var(--mute);white-space:nowrap}
+.sp{flex:1}
+.ctl{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+button,.btn{font:inherit;font-size:14px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:7px 12px;cursor:pointer;text-decoration:none;min-height:36px;display:inline-flex;align-items:center;gap:4px}
+button:hover,.btn:hover{border-color:#4a515c}
+button:focus-visible,.btn:focus-visible{outline:2px solid #fff;outline-offset:2px}
+button[aria-pressed=true]{background:var(--ink);color:#111;border-color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip[aria-pressed=false]{opacity:.45;text-decoration:line-through}
+main{padding:max(1.2vw,10px);display:grid;gap:max(1vw,10px);grid-template-columns:repeat(var(--cols,3),minmax(0,1fr))}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow:hidden;display:flex;flex-direction:column}
+.tile.focus{grid-column:1/-1}
+.scr{position:relative;aspect-ratio:16/9;background:#000}
+.scr iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.lab{display:flex;align-items:center;gap:8px;padding:8px 10px;border-top:3px solid var(--c,#888)}
+.lab b{font-size:17px;font-weight:900;white-space:nowrap}
+.lab small{color:var(--mute);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lab .sp{flex:1}
+.lab button,.lab .btn{min-height:32px;padding:4px 9px;font-size:13px}
+footer{color:var(--mute);font-size:13px;padding:6px max(2vw,12px) 28px}
+footer a{color:var(--ink)}
+@media(max-width:700px){main{--cols:1!important}.colsel{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <h1>2026 九合一選舉　開票直播牆</h1>
+    <span class="live">LIVE</span>
+    <span id="clock"></span>
+    <span class="sp"></span>
+    <div class="ctl colsel" role="group" aria-label="每列幾台">
+      <span style="color:var(--mute);font-size:13px">每列</span>
+      <button data-cols="2">2</button><button data-cols="3">3</button><button data-cols="4">4</button>
+    </div>
+    <div class="ctl">
+      <button id="all">全部顯示</button>
+      <button id="reload">全部重新整理</button>
+      <a class="btn" href="https://www.cec.gov.tw/" target="_blank" rel="noopener">中選會官網 ↗</a>
+    </div>
+  </div>
+  <div class="chips" id="chips" aria-label="選擇要看的新聞台"></div>
+</header>
+
+<main id="wall"></main>
+
+<footer>
+  所有畫面預設靜音自動播放，點畫面即可開聲音。直播畫面為各台 YouTube 頻道「目前正在直播」的內容；若某台同時開多個直播，只會顯示其主要直播，可點「YouTube ↗」看該台全部直播。<br>
+  若出現「錯誤 153」或無法播放，代表 YouTube 不接受從本機檔案嵌入，請把這個檔案放到網站上（例如 GitHub Pages）開啟，或直接點各台的「YouTube ↗」。
+</footer>
+
+<script>
+{
+const CH=[
+  {n:"民視新聞",e:"FTV",id:"UC2VmWn8dAqkzlQqvy02E1PA",c:"#1e9e4a"},
+  {n:"TVBS 新聞",e:"TVBS",id:"UC5nwNW4KdC0SzrhF9BXEYOQ",c:"#d7262d"},
+  {n:"三立 LIVE 新聞",e:"SET",id:"UC2TuODJhC03pLgd6MpWP0iw",c:"#f08c00"},
+  {n:"東森新聞",e:"EBC",id:"UCR3asjvr_WAaxwJYEDV_Bfw",c:"#e2001a"},
+  {n:"中天新聞",e:"CTi",id:"UCpu3bemTQwAU8PqM4kJdoEQ",c:"#1460aa"},
+  {n:"公視新聞網",e:"PTS",id:"UCexpzYDEnfmAvPSfG4xbcjA",c:"#00a0c6"},
+  {n:"台視新聞",e:"TTV",id:"UC8ROUUjHzEQm-ndb69CX8Ww",c:"#0a7d3b"},
+  {n:"中視新聞",e:"CTV",id:"UCO3bfz4KY6zGT5IOaFJuxpA",c:"#c8102e"},
+  {n:"華視新聞",e:"CTS",id:"UCDCJyLpbfgeVE9iZiEam-Kg",c:"#5b3c9e"},
+  {n:"鏡新聞",e:"Mirror",id:"UC4LjkybVKXCDlneVXlKAbmw",c:"#8a8f98"},
+  {n:"寰宇新聞",e:"Global",id:"UCp2f7tGJGN6R9Muxipem8Nw",c:"#0068b7"}
+];
+const KEY="tw-election-wall";
+let st={cols:3,off:[],focus:null};
+try{Object.assign(st,JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const src=id=>`https://www.youtube.com/embed/live_stream?channel=${id}&autoplay=1&mute=1&playsinline=1`;
+const wall=document.getElementById("wall"),chips=document.getElementById("chips");
+
+function render(){
+  wall.style.setProperty("--cols",st.cols);
+  document.querySelectorAll("[data-cols]").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.cols===st.cols));
+  chips.innerHTML=CH.map(c=>`<button class="chip" data-id="${c.id}" aria-pressed="${!st.off.includes(c.id)}" style="border-left:4px solid ${c.c}">${c.n}</button>`).join("");
+  // 保留已載入的 iframe，避免重新整理時直播中斷
+  const keep={};wall.querySelectorAll(".tile").forEach(t=>keep[t.dataset.id]=t);
+  wall.innerHTML="";
+  CH.filter(c=>!st.off.includes(c.id)).forEach(c=>{
+    let t=keep[c.id];
+    if(!t){
+      t=document.createElement("article");t.className="tile";t.dataset.id=c.id;t.style.setProperty("--c",c.c);
+      t.innerHTML=`<div class="scr"><iframe src="${src(c.id)}" title="${c.n} 直播" loading="lazy" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+      <div class="lab"><b>${c.n}</b><small>${c.e}</small><span class="sp"></span>
+      <button data-act="focus">放大</button><button data-act="re">↻</button>
+      <a class="btn" href="https://www.youtube.com/channel/${c.id}/live" target="_blank" rel="noopener">YouTube ↗</a></div>`;
+    }
+    t.classList.toggle("focus",st.focus===c.id);
+    t.querySelector('[data-act=focus]').textContent=st.focus===c.id?"縮小":"放大";
+    wall.appendChild(t);
+  });
+  if(st.focus){const f=wall.querySelector(`[data-id="${st.focus}"]`);if(f)wall.prepend(f)}
+}
+
+document.addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.cols){st.cols=+b.dataset.cols;save();render();return}
+  if(b.classList.contains("chip")){const id=b.dataset.id;st.off=st.off.includes(id)?st.off.filter(x=>x!==id):[...st.off,id];save();render();return}
+  if(b.id==="all"){st.off=[];save();render();return}
+  if(b.id==="reload"){wall.querySelectorAll("iframe").forEach(f=>f.src=f.src);return}
+  const t=b.closest(".tile");if(!t)return;
+  if(b.dataset.act==="re"){const f=t.querySelector("iframe");f.src=f.src}
+  if(b.dataset.act==="focus"){st.focus=st.focus===t.dataset.id?null:t.dataset.id;save();render();window.scrollTo({top:0,behavior:"smooth"})}
+});
+
+const clk=document.getElementById("clock");
+const tick=()=>clk.textContent=new Date().toLocaleString("zh-TW",{timeZone:"Asia/Taipei",month:"numeric",day:"numeric",weekday:"short",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false});
+tick();setInterval(tick,1000);
+render();
+}
+</script>
+</body>
+</html>
