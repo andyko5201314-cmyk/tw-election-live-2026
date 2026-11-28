@@ -41,6 +41,8 @@ main{padding:max(1.2vw,10px);display:grid;gap:max(1vw,10px);grid-template-column
 .lab b{font-size:17px;font-weight:900;white-space:nowrap}
 .lab small{color:var(--mute);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lab .sp{flex:1}
+.lab{flex-wrap:wrap}
+.lab select{font:inherit;font-size:13px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:5px 6px;min-height:32px;max-width:100%}
 .lab button,.lab .btn{min-height:32px;padding:4px 9px;font-size:13px}
 footer{color:var(--mute);font-size:13px;padding:6px max(2vw,12px) 28px}
 footer a{color:var(--ink)}
@@ -70,30 +72,31 @@ footer a{color:var(--ink)}
 <main id="wall"></main>
 
 <footer>
-  所有畫面預設靜音自動播放，點畫面即可開聲音。直播畫面為各台 YouTube 頻道「目前正在直播」的內容；若某台同時開多個直播，只會顯示其主要直播，可點「YouTube ↗」看該台全部直播。<br>
-  若出現「錯誤 153」或無法播放，代表 YouTube 不接受從本機檔案嵌入，請把這個檔案放到網站上（例如 GitHub Pages）開啟，或直接點各台的「YouTube ↗」。
+  所有畫面預設靜音自動播放，點畫面即可開聲音。每台底下的選單可切換該台其他直播路線（開票特報、各候選人競總、24 小時台）。<br>
+  直播清單整理於 2026/11/28 16:45；若某路直播結束或顯示無法播放，請換選單裡的其他路線，或點「YouTube ↗」看該台最新直播。
 </footer>
 
 <script>
 {
 const CH=[
-  {n:"民視新聞",e:"FTV",id:"UC2VmWn8dAqkzlQqvy02E1PA",c:"#1e9e4a"},
-  {n:"TVBS 新聞",e:"TVBS",id:"UC5nwNW4KdC0SzrhF9BXEYOQ",c:"#d7262d"},
-  {n:"三立 LIVE 新聞",e:"SET",id:"UC2TuODJhC03pLgd6MpWP0iw",c:"#f08c00"},
-  {n:"東森新聞",e:"EBC",id:"UCR3asjvr_WAaxwJYEDV_Bfw",c:"#e2001a"},
-  {n:"中天新聞",e:"CTi",id:"UCpu3bemTQwAU8PqM4kJdoEQ",c:"#1460aa"},
-  {n:"公視新聞網",e:"PTS",id:"UCexpzYDEnfmAvPSfG4xbcjA",c:"#00a0c6"},
-  {n:"台視新聞",e:"TTV",id:"UC8ROUUjHzEQm-ndb69CX8Ww",c:"#0a7d3b"},
-  {n:"中視新聞",e:"CTV",id:"UCO3bfz4KY6zGT5IOaFJuxpA",c:"#c8102e"},
-  {n:"華視新聞",e:"CTS",id:"UCDCJyLpbfgeVE9iZiEam-Kg",c:"#5b3c9e"},
-  {n:"鏡新聞",e:"Mirror",id:"UC4LjkybVKXCDlneVXlKAbmw",c:"#8a8f98"},
-  {n:"寰宇新聞",e:"Global",id:"UCp2f7tGJGN6R9Muxipem8Nw",c:"#0068b7"}
+  {n:"民視新聞",e:"FTV",id:"UC2VmWn8dAqkzlQqvy02E1PA",c:"#1e9e4a",v:[["-KmnPZ7p3bg","蔣萬安競總"],["uIQ-z8wcavQ","李四川開票"],["OfxxAoeHJKg","何欣純競總"],["rOVzQQLD76Y","陳亭妃競總"],["YmDGYQAmBc4","鄭朝方開票"]]},
+  {n:"TVBS 新聞",e:"TVBS",id:"UC5nwNW4KdC0SzrhF9BXEYOQ",c:"#d7262d",v:[["zGjhnaqCN28","開票特別報導"],["54D0n4-JjZE","九合一大解盤"],["f81nIMTvs0A","各地開票所・候選人總部"],["m_dhMSvUCIc","TVBS 24 小時直播"]]},
+  {n:"三立新聞",e:"SET",id:"UC2TuODJhC03pLgd6MpWP0iw",c:"#f08c00",v:[["4kZz3X9iPmM","選戰特別報導 投開票全紀錄"],["D1RW7XAsA0k","開票看三立（無廣告）"],["yeYC0mbSIOo","三立新聞 CH54"],["soe3SdGegJk","國民黨競總"],["Bf5ZxaiWvVE","民進黨競總"]]},
+  {n:"東森新聞",e:"EBC",id:"UCR3asjvr_WAaxwJYEDV_Bfw",c:"#e2001a",v:[["akFQQr_nThQ","九合一開票看東森"],["V1p33hqPrUk","東森新聞 51 頻道"],["dXgdX7jZytI","九合一選舉聊天室"],["55igeQW35ew","蔣萬安總部"],["wkocHevKqr8","沈伯洋總部"]]},
+  {n:"中天新聞",e:"CTi",id:"UCpu3bemTQwAU8PqM4kJdoEQ",c:"#1460aa",v:[["6R-4pByMrKA","最快開票特別報導"]]},
+  {n:"公視新聞",e:"PTS",id:"UCexpzYDEnfmAvPSfG4xbcjA",c:"#00a0c6",v:[["6_9hNWM1zU0","開票特別報導（手語）"],["hg4nYb3jE9A","公視 24 小時直播"]]},
+  {n:"台視新聞",e:"TTV",id:"UC8ROUUjHzEQm-ndb69CX8Ww",c:"#0a7d3b",v:[["O5lKbfplHNs","開票全紀錄特別報導"],["9iRAqBMakXY","台視新聞台 24 小時"],["8xQkpsD3ZWc","蔣萬安開票"],["5wVgRs3CFfQ","沈伯洋開票"],["aQewXf3W5ZQ","李四川開票"],["PF94-KK6GHM","蘇巧慧開票"]]},
+  {n:"中視新聞",e:"CTV",id:"UCO3bfz4KY6zGT5IOaFJuxpA",c:"#c8102e",v:[["9bLXPH4Wh8M","開票看中視 全程直播"],["baDV1O5EBP0","中視 24 小時直播"],["5pZ3o8hb9T8","蔣萬安競總"]]},
+  {n:"華視新聞",e:"CTS",id:"UCDCJyLpbfgeVE9iZiEam-Kg",c:"#5b3c9e",v:[["RkyilMp32a8","大選看華視 開票特別報導"],["raSWUoERRx8","即時開票實況"],["wM0g8EoUZ_E","華視 CH52 24 小時"]]},
+  {n:"鏡新聞",e:"Mirror",id:"UC4LjkybVKXCDlneVXlKAbmw",c:"#8a8f98",v:[["2aeektfkWjE","江啟臣競總"],["TgYqhcIzrlo","鄭朝方競總"],["pPPnuSR9sRw","陳素月、王美惠競總"]]},
+  {n:"寰宇新聞",e:"Global",id:"UCp2f7tGJGN6R9Muxipem8Nw",c:"#0068b7",v:[["I7lWAMxYNzo","全台即時開票"],["w87VGpgd90U","寰宇台灣台 24 小時"],["E9JBoxIlCeY","蔣萬安開票之夜"],["2GnP4kXENRI","沈伯洋開票之夜"]]}
 ];
 const KEY="tw-election-wall";
-let st={cols:3,off:[],focus:null};
-try{Object.assign(st,JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){}
+let st={cols:3,off:[],focus:null,sel:{}};
+try{Object.assign(st,JSON.parse(localStorage.getItem(KEY)||"{}"));st.sel=st.sel||{}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
-const src=id=>`https://www.youtube.com/embed/live_stream?channel=${id}&autoplay=1&mute=1&playsinline=1`;
+const src=v=>`https://www.youtube.com/embed/${v}?autoplay=1&mute=1&playsinline=1`;
+const pick=c=>c.v.find(x=>x[0]===st.sel[c.id])||c.v[0];
 const wall=document.getElementById("wall"),chips=document.getElementById("chips");
 
 function render(){
@@ -107,10 +110,13 @@ function render(){
     let t=keep[c.id];
     if(!t){
       t=document.createElement("article");t.className="tile";t.dataset.id=c.id;t.style.setProperty("--c",c.c);
-      t.innerHTML=`<div class="scr"><iframe src="${src(c.id)}" title="${c.n} 直播" loading="lazy" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
-      <div class="lab"><b>${c.n}</b><small>${c.e}</small><span class="sp"></span>
-      <button data-act="focus">放大</button><button data-act="re">↻</button>
-      <a class="btn" href="https://www.youtube.com/channel/${c.id}/live" target="_blank" rel="noopener">YouTube ↗</a></div>`;
+      const p=pick(c);
+      t.innerHTML=`<div class="scr"><iframe src="${src(p[0])}" title="${c.n} 直播" loading="lazy" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+      <div class="lab"><b>${c.n}</b>
+      <select aria-label="${c.n} 直播路線">${c.v.map(x=>`<option value="${x[0]}"${x[0]===p[0]?" selected":""}>${x[1]}</option>`).join("")}</select>
+      <span class="sp"></span>
+      <button data-act="focus">放大</button><button data-act="re" title="重新整理">↻</button>
+      <a class="btn" href="https://www.youtube.com/channel/${c.id}/streams" target="_blank" rel="noopener">YouTube ↗</a></div>`;
     }
     t.classList.toggle("focus",st.focus===c.id);
     t.querySelector('[data-act=focus]').textContent=st.focus===c.id?"縮小":"放大";
@@ -128,6 +134,12 @@ document.addEventListener("click",e=>{
   const t=b.closest(".tile");if(!t)return;
   if(b.dataset.act==="re"){const f=t.querySelector("iframe");f.src=f.src}
   if(b.dataset.act==="focus"){st.focus=st.focus===t.dataset.id?null:t.dataset.id;save();render();window.scrollTo({top:0,behavior:"smooth"})}
+});
+
+document.addEventListener("change",e=>{
+  const sel=e.target.closest(".lab select");if(!sel)return;
+  const t=sel.closest(".tile");st.sel[t.dataset.id]=sel.value;save();
+  t.querySelector("iframe").src=src(sel.value);
 });
 
 const clk=document.getElementById("clock");
